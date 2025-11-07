@@ -1,0 +1,31 @@
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = 'TU_CLAVE_SECRETA_MUY_SEGURA'; // Debe estar en un .env
+
+// Middleware para verificar el token en CADA petición protegida
+function verificarToken(req, res, next) {
+  const token = req.header('x-auth-token');
+  if (!token) {
+    return res.status(401).json({ msg: 'No hay token, permiso denegado.' });
+  }
+
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    // Agregamos el payload del usuario (que incluye id y rol) al objeto request
+    req.usuario = payload.usuario;
+    next();
+  } catch (e) {
+    res.status(401).json({ msg: 'Token no es válido.' });
+  }
+}
+
+// Middleware para verificar si es "Jefe"
+function esJefe(req, res, next) {
+  // Este middleware DEBE correr DESPUÉS de verificarToken
+  if (req.usuario.rol !== 'Jefe') {
+    return res.status(403).json({ msg: 'Acceso prohibido. Solo para Jefes.' });
+  }
+  next();
+}
+
+module.exports = { verificarToken, esJefe };

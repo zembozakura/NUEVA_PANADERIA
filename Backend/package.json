@@ -1,0 +1,24 @@
+{
+  "name": "panaderia",
+  "version": "1.0.0",
+  "description": "panaderia_sanlorenzo",
+  "main": "auth.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zembozakura/Panaderia_Sanlorenzo.git"
+  },
+  "author": "Marcos Barboza",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/zembozakura/Panaderia_Sanlorenzo/issues"
+  },
+  "homepage": "https://github.com/zembozakura/Panaderia_Sanlorenzo#readme"
+}
+{
+  "nombre": "Tu Nombre (Jefe)",
+  "email": "jefe@minegocio.com",
+  "password": "unapasswordsegura123"
+}

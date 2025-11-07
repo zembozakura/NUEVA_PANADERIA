@@ -1,0 +1,83 @@
+const router = require('express').Router();
+const Producto = require('../models/Producto');
+const { verificarToken, esJefe } = require('../middleware/auth');
+
+// ---
+// @ruta    GET /api/productos
+// @desc    Obtener TODOS los productos
+// @acceso  Público (o Empleado, si se protege solo con verificarToken)
+// ---
+router.get('/', async (req, res) => {
+  try {
+    const productos = await Producto.findAll({ order: [['nombre', 'ASC']] });
+    res.json(productos);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send('Error del Servidor');
+  }
+});
+
+// ---
+// @ruta    POST /api/productos
+// @desc    Crear un nuevo producto
+// @acceso  Privado (SOLO JEFE)
+// ---
+router.post('/', [verificarToken, esJefe], async (req, res) => {
+  const { nombre, descripcion, precio, stock } = req.body;
+
+  try {
+    // Validar
+    if (!nombre || !precio) {
+      return res.status(400).json({ msg: 'Nombre y precio son requeridos.' });
+    }
+
+    const nuevoProducto = new Producto({
+      nombre,
+      descripcion,
+      precio,
+      stock,
+    });
+
+    const producto = await nuevoProducto.save();
+    res.status(201).json(producto); // 201 = Creado
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send('Error del Servidor');
+  }
+});
+
+// ---
+// @ruta    PUT /api/productos/:id
+// @desc    Modificar un producto (¡Actualizar precios!)
+// @acceso  Privado (SOLO JEFE)
+// ---
+router.put('/:id', [verificarToken, esJefe], async (req, res) => {
+  // Lógica similar al POST:
+  // 1. Encontrar el producto por req.params.id
+  // 2. Si no existe, retornar 404
+  // 3. Actualizar los campos (precio, stock, etc.)
+  // 4. Guardar (producto.save())
+  // 5. Retornar el producto actualizado
+});
+
+// ---
+// @ruta    DELETE /api/productos/:id
+// @desc    Eliminar un producto
+// @acceso  Privado (SOLO JEFE)
+// ---
+router.delete('/:id', [verificarToken, esJefe], async (req, res) => {
+  try {
+    const producto = await Producto.findByPk(req.params.id);
+    if (!producto) {
+      return res.status(404).json({ msg: 'Producto no encontrado.' });
+    }
+
+    await producto.destroy();
+    res.json({ msg: 'Producto eliminado.' });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send('Error del Servidor');
+  }
+});
+
+module.exports = router;
